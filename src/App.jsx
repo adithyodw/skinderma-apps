@@ -79,7 +79,7 @@ function BottomNav({ active, onChange, lang }) {
   );
 }
 
-function PhoneApp({ lang, mobile = false, onLangChange }) {
+function PhoneApp({ lang, mobile = false, onLangChange, theme, onThemeChange }) {
   const [tab, setTab] = React.useState('home');
   const [openTreatment, setOpenTreatment] = React.useState(null);
   const [booking, setBooking] = React.useState(false);
@@ -130,8 +130,9 @@ function PhoneApp({ lang, mobile = false, onLangChange }) {
       {/* On mobile the desktop top banner is gone, so the language toggle floats
           here (below modals via z-index, above page chrome). */}
       {mobile && onLangChange && !showIntro && (
-        <div className="lang-fab">
+        <div className="lang-fab lang-fab--stack">
           <LanguagePill lang={lang} onChange={onLangChange}/>
+          <ThemePicker lang={lang} theme={theme} onChange={onThemeChange}/>
         </div>
       )}
 
@@ -241,7 +242,7 @@ export default function App() {
   if (isMobile) {
     return (
       <div className="mobile-stage">
-        <PhoneApp lang={lang} mobile onLangChange={setLang}/>
+        <PhoneApp lang={lang} mobile onLangChange={setLang} theme={theme} onThemeChange={setTheme}/>
       </div>
     );
   }

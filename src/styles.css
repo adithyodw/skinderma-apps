@@ -182,6 +182,23 @@ body.mobile-app {
   z-index: 60;
 }
 
+.lang-fab--stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.lang-fab--stack .theme-picker {
+  padding: 4px 7px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.lang-fab--stack .theme-picker button {
+  width: 14px;
+  height: 14px;
+}
+
 /* Capacitor / iOS WebView: reduce rubber-band bounce on the shell */
 body.mobile-app,
 .mobile-stage {
