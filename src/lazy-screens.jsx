@@ -31,3 +31,9 @@ export const ShopSheet = lazy(() =>
 export const PatientPortalSheet = lazy(() =>
   import('./screens/PatientPortalSheet.jsx').then((m) => ({ default: m.PatientPortalSheet }))
 );
+export const RegistrationSheet = lazy(() =>
+  import('./screens/RegistrationSheet.jsx').then((m) => ({ default: m.RegistrationSheet }))
+);
+export const Onboarding = lazy(() =>
+  import('./screens/Onboarding.jsx').then((m) => ({ default: m.Onboarding }))
+);

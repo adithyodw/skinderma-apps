@@ -752,17 +752,35 @@ export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURICom
 )}`;
 
 /** Build WhatsApp deep link for the multi-step consultation booking funnel. */
-export function buildConsultationWhatsAppUrl({ name, visitFrom, concerns, clinicId, lang }) {
+export function buildConsultationWhatsAppUrl({
+  name,
+  visitFrom,
+  concerns,
+  clinicId,
+  lang,
+  phone,
+  patientId,
+  preferredDate,
+  preferredTime,
+}) {
   const clinic = LOCATIONS.find((l) => l.id === clinicId);
   const clinicLine = clinic
     ? `\n- Preferred clinic: ${clinic.name[lang]}`
+    : "";
+  const phoneLine = phone ? `\n- Mobile: ${phone}` : "";
+  const idLine = patientId ? `\n- Patient ID: ${patientId}` : "";
+  const slotLine = preferredDate && preferredTime
+    ? `\n- Preferred slot: ${preferredDate} · ${preferredTime} WIB`
     : "";
   const text =
     `Hello SKINDERMA, I would like to book an expert skin consultation. Here are my details:\n` +
     `- Name: ${name.trim()}\n` +
     `- Location: ${visitFrom}\n` +
     `- Skin Concerns: ${concerns.join(", ")}` +
-    clinicLine;
+    clinicLine +
+    phoneLine +
+    idLine +
+    slotLine;
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
 }
 
