@@ -79,7 +79,7 @@ function BottomNav({ active, onChange, lang }) {
   );
 }
 
-function PhoneApp({ lang, mobile = false, onLangChange, theme, onThemeChange }) {
+function PhoneApp({ lang, mobile = false, onLangChange }) {
   const [tab, setTab] = React.useState('home');
   const [openTreatment, setOpenTreatment] = React.useState(null);
   const [booking, setBooking] = React.useState(false);
@@ -131,10 +131,7 @@ function PhoneApp({ lang, mobile = false, onLangChange, theme, onThemeChange }) 
           here (below modals via z-index, above page chrome). */}
       {mobile && onLangChange && !showIntro && (
         <div className="lang-fab">
-          <div className="chrome-fabs">
-            <ThemePicker lang={lang} theme={theme} onChange={onThemeChange}/>
-            <LanguagePill lang={lang} onChange={onLangChange}/>
-          </div>
+          <LanguagePill lang={lang} onChange={onLangChange}/>
         </div>
       )}
 
@@ -244,7 +241,7 @@ export default function App() {
   if (isMobile) {
     return (
       <div className="mobile-stage">
-        <PhoneApp lang={lang} mobile onLangChange={setLang} theme={theme} onThemeChange={setTheme}/>
+        <PhoneApp lang={lang} mobile onLangChange={setLang}/>
       </div>
     );
   }
@@ -275,7 +272,7 @@ export default function App() {
       <div style={{ display: 'flex', gap: 30, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
         <Suspense fallback={<div style={{ width: 402, height: 870, borderRadius: 48, background: '#F2F2F7' }}/>}>
           <IOSDevice width={402} height={870}>
-            <PhoneApp lang={lang} theme={theme} onThemeChange={setTheme}/>
+            <PhoneApp lang={lang}/>
           </IOSDevice>
         </Suspense>
       </div>
