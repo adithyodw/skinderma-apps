@@ -8,6 +8,18 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0F4D44" />
+  <script>
+    try {
+      var theme = localStorage.getItem('skinderma_theme_v1');
+      if (theme === 'pink' || theme === 'gold' || theme === 'teal') {
+        document.documentElement.dataset.theme = theme;
+      } else {
+        document.documentElement.dataset.theme = 'teal';
+      }
+    } catch (e) {
+      document.documentElement.dataset.theme = 'teal';
+    }
+  </script>
 
   <title>SKINDERMA Aesthetic Clinic — Batam Acne &amp; Melasma Centre</title>
   <meta name="description" content="SKINDERMA is a physician-led aesthetic clinic in Batam specialising in acne treatment, melasma management, laser therapy, HIFU, and skin rejuvenation for Asian skin. Two locations, serving Indonesia, Singapore &amp; Malaysia." />

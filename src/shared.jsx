@@ -154,7 +154,7 @@ export function Wordmark({ color = '#1B6B5F', sub = true }) {
 // ─────────────────────────────────────────────────────────────
 export function Pill({ children, tone = 'teal' }) {
   const tones = {
-    teal: { bg: 'rgba(27,107,95,0.08)', fg: '#1B6B5F' },
+    teal: { bg: 'var(--brand-soft)', fg: 'var(--teal)' },
     gold: { bg: 'rgba(184,153,104,0.13)', fg: '#8E7341' },
     cream: { bg: 'rgba(255,255,255,0.7)', fg: '#2C2C2C' },
     dark: { bg: 'rgba(0,0,0,0.7)', fg: '#fff' },
@@ -184,7 +184,7 @@ export function SectionHead({ eyebrow, title, action, onAction }) {
           <button onClick={onAction} style={{
             background: 'none', border: 'none', color: 'var(--teal)', fontSize: 12.5,
             fontWeight: 600, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 4,
-          }}>{action} {Ico.arrow('#1B6B5F')}</button>
+          }}>{action} {Ico.arrow('var(--teal)')}</button>
         )}
       </div>
     </div>

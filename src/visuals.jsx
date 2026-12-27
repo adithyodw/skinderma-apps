@@ -411,7 +411,7 @@ export function HeroVisual({ style = {} }) {
   return (
     <div style={{
       position: 'absolute', inset: 0,
-      background: 'linear-gradient(135deg, #1B6B5F 0%, #0F4D44 60%, #0A3833 100%)',
+      background: 'linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 60%, var(--teal-deep) 100%)',
       ...style,
     }}>
       <svg viewBox="0 0 400 700" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"

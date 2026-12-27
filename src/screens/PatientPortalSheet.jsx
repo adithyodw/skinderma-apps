@@ -1,18 +1,21 @@
 import React from 'react';
 import { Ico, Pill } from '../shared.jsx';
-
-const COUNTRY_CODES = [
-  { id: '+62', label: 'ID +62' },
-  { id: '+65', label: 'SG +65' },
-  { id: '+60', label: 'MY +60' },
-];
+import { COUNTRY_CODES, formatPatientPhone } from '../patient.js';
 
 function portalReducer(state, action) {
   switch (action.type) {
     case 'SET_STEP':
       return { ...state, step: action.step, error: '' };
     case 'SET_MODE':
-      return { ...state, mode: action.mode, step: 'verify', error: '' };
+      return {
+        ...state,
+        mode: action.mode,
+        step: 'verify',
+        error: '',
+        countryCode: action.countryCode || state.countryCode,
+        phone: action.phone ?? state.phone,
+        patientRef: action.patientRef ?? state.patientRef,
+      };
     case 'SET_FIELD':
       return { ...state, [action.field]: action.value, error: '' };
     case 'SET_ERROR':
@@ -37,7 +40,7 @@ const initialPortalState = {
   error: '',
 };
 
-export function PatientPortalSheet({ lang, onClose }) {
+export function PatientPortalSheet({ lang, onClose, onRegister, patient }) {
   const [state, dispatch] = React.useReducer(portalReducer, initialPortalState);
   const { step, mode, countryCode, phone, patientRef, error } = state;
 
@@ -102,12 +105,38 @@ export function PatientPortalSheet({ lang, onClose }) {
                   ? 'Secure access to your treatment history, photos, and prescriptions.'
                   : 'Akses aman ke riwayat perawatan, foto, dan resep Anda.'}
               </p>
+              {patient && (
+                <div className="reg-id-card" style={{ marginBottom: 14 }}>
+                  <span>{lang === 'en' ? 'Registered on this device' : 'Terdaftar di perangkat ini'}</span>
+                  <strong>{patient.fullName}</strong>
+                  <small>{patient.patientId} · {formatPatientPhone(patient)}</small>
+                </div>
+              )}
+              {onRegister && (
+                <button type="button" className="portal-option" onClick={onRegister}>
+                  <span className="portal-option__icon">{Ico.spark('var(--teal)')}</span>
+                  <span>
+                    <strong>{lang === 'en' ? 'New patient / Register' : 'Pasien baru / Daftar'}</strong>
+                    <small>
+                      {patient
+                        ? (lang === 'en' ? 'Replace the registration saved on this device' : 'Ganti pendaftaran yang tersimpan di perangkat ini')
+                        : (lang === 'en' ? 'Create your patient ID in a minute' : 'Buat ID pasien dalam satu menit')}
+                    </small>
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 className="portal-option"
-                onClick={() => dispatch({ type: 'SET_MODE', mode: 'login' })}
+                onClick={() => dispatch({
+                  type: 'SET_MODE',
+                  mode: 'login',
+                  countryCode: patient?.countryCode,
+                  phone: patient?.phone || '',
+                  patientRef: patient?.patientId || '',
+                })}
               >
-                <span className="portal-option__icon">{Ico.user('#1B6B5F')}</span>
+                <span className="portal-option__icon">{Ico.user('var(--teal)')}</span>
                 <span>
                   <strong>{lang === 'en' ? 'Log in to Patient Portal' : 'Masuk ke Portal Pasien'}</strong>
                   <small>{lang === 'en' ? 'Patient ID + registered mobile' : 'ID Pasien + ponsel terdaftar'}</small>
@@ -116,9 +145,15 @@ export function PatientPortalSheet({ lang, onClose }) {
               <button
                 type="button"
                 className="portal-option"
-                onClick={() => dispatch({ type: 'SET_MODE', mode: 'history' })}
+                onClick={() => dispatch({
+                  type: 'SET_MODE',
+                  mode: 'history',
+                  countryCode: patient?.countryCode,
+                  phone: patient?.phone || '',
+                  patientRef: patient?.dob || '',
+                })}
               >
-                <span className="portal-option__icon">{Ico.book('#1B6B5F')}</span>
+                <span className="portal-option__icon">{Ico.book('var(--teal)')}</span>
                 <span>
                   <strong>{lang === 'en' ? 'Retrieve treatment history' : 'Ambil riwayat perawatan'}</strong>
                   <small>{lang === 'en' ? 'Phone + date of birth lookup' : 'Ponsel + tanggal lahir'}</small>
@@ -134,7 +169,7 @@ export function PatientPortalSheet({ lang, onClose }) {
                 className="portal-back"
                 onClick={() => dispatch({ type: 'SET_STEP', step: 'choose' })}
               >
-                {Ico.arrow('#1B6B5F', 180)} {lang === 'en' ? 'Back' : 'Kembali'}
+                {Ico.arrow('var(--teal)', 180)} {lang === 'en' ? 'Back' : 'Kembali'}
               </button>
               <label className="portal-label" htmlFor="portal-phone">
                 {lang === 'en' ? 'Phone number' : 'Nomor telepon'}
@@ -190,7 +225,7 @@ export function PatientPortalSheet({ lang, onClose }) {
           {step === 'success' && (
             <div className="portal-success">
               <div className="portal-token-banner gpu-promote">
-                <div className="portal-token-banner__icon">{Ico.check('#1B6B5F')}</div>
+                <div className="portal-token-banner__icon">{Ico.check('var(--teal)')}</div>
                 <div>
                   <strong>{lang === 'en' ? 'Secure access token sent' : 'Token akses aman terkirim'}</strong>
                   <p>

@@ -4,6 +4,8 @@
 import React, { Suspense } from 'react';
 import { COPY, TREATMENTS } from './data.js';
 import { Ico, Wordmark, Pill } from './shared.jsx';
+import { clearPatient, hasSeenIntro, loadPatient, markIntroSeen } from './patient.js';
+import { THEMES, applyTheme, loadTheme } from './theme.js';
 import {
   HomeScreen,
   TreatmentsScreen,
@@ -14,6 +16,8 @@ import {
   BookingSheet,
   ShopSheet,
   PatientPortalSheet,
+  RegistrationSheet,
+  Onboarding,
   IOSDevice,
 } from './lazy-screens.jsx';
 
@@ -55,7 +59,7 @@ function BottomNav({ active, onChange, lang }) {
       <div className="bottom-nav__inner">
         {TABS.map(tab => {
           const isActive = active === tab.id;
-          const color = isActive ? '#1B6B5F' : '#999';
+          const color = isActive ? 'var(--teal)' : '#999';
           return (
             <button key={tab.id} onClick={() => onChange(tab.id)} aria-current={isActive ? 'page' : undefined} aria-label={t.nav[tab.id]} style={{
               background: 'none', border: 'none', cursor: 'pointer',
@@ -63,7 +67,7 @@ function BottomNav({ active, onChange, lang }) {
               padding: '8px 12px', borderRadius: 14, minWidth: 56, position: 'relative',
             }}>
               {isActive && (
-                <div style={{ position: 'absolute', top: 2, left: '50%', transform: 'translateX(-50%)', width: 4, height: 4, borderRadius: 99, background: '#1B6B5F' }}/>
+                <div style={{ position: 'absolute', top: 2, left: '50%', transform: 'translateX(-50%)', width: 4, height: 4, borderRadius: 99, background: 'var(--teal)' }}/>
               )}
               {Ico[tab.icon](color)}
               <span style={{ fontSize: 9.5, fontWeight: isActive ? 600 : 500, color, letterSpacing: 0.2 }}>{t.nav[tab.id]}</span>
@@ -75,12 +79,15 @@ function BottomNav({ active, onChange, lang }) {
   );
 }
 
-function PhoneApp({ lang, mobile = false, onLangChange }) {
+function PhoneApp({ lang, mobile = false, onLangChange, theme, onThemeChange }) {
   const [tab, setTab] = React.useState('home');
   const [openTreatment, setOpenTreatment] = React.useState(null);
   const [booking, setBooking] = React.useState(false);
   const [shopOpen, setShopOpen] = React.useState(false);
   const [portalOpen, setPortalOpen] = React.useState(false);
+  const [registerOpen, setRegisterOpen] = React.useState(false);
+  const [patient, setPatient] = React.useState(() => loadPatient());
+  const [showIntro, setShowIntro] = React.useState(() => !hasSeenIntro() && !loadPatient());
   const scrollRef = React.useRef(null);
 
   React.useEffect(() => {
@@ -91,17 +98,30 @@ function PhoneApp({ lang, mobile = false, onLangChange }) {
   const handleBook = () => setBooking(true);
   const handleOpenShop = () => setShopOpen(true);
   const handleOpenPortal = () => setPortalOpen(true);
+  const handleOpenRegister = () => setRegisterOpen(true);
+  const finishIntro = () => {
+    markIntroSeen();
+    setShowIntro(false);
+  };
+  const handleRegistered = (record) => {
+    setPatient(record);
+    finishIntro();
+  };
+  const handleSignOut = () => {
+    clearPatient();
+    setPatient(null);
+  };
   const treatment = openTreatment ? TREATMENTS.find(t => t.id === openTreatment) : null;
 
   return (
     <div className="phone-app">
       <main ref={scrollRef} className="phone-app__main">
         <Suspense fallback={<ScreenFallback/>}>
-          {tab === 'home' && <HomeScreen lang={lang} mobile={mobile} onNav={handleNav} onBook={handleBook} onOpenShop={handleOpenShop} onOpenTreatment={(id) => setOpenTreatment(id)}/>}
+          {tab === 'home' && <HomeScreen lang={lang} mobile={mobile} patient={patient} onNav={handleNav} onBook={handleBook} onOpenShop={handleOpenShop} onOpenRegister={handleOpenRegister} onOpenPortal={handleOpenPortal} onOpenTreatment={(id) => setOpenTreatment(id)}/>}
           {tab === 'treatments' && <TreatmentsScreen lang={lang} onOpenTreatment={(id) => setOpenTreatment(id)} onBook={handleBook}/>}
           {tab === 'about' && <AboutScreen lang={lang} onBook={handleBook}/>}
           {tab === 'journal' && <JournalScreen lang={lang}/>}
-          {tab === 'contact' && <ContactScreen lang={lang} onBook={handleBook} onOpenPortal={handleOpenPortal}/>}
+          {tab === 'contact' && <ContactScreen lang={lang} patient={patient} onBook={handleBook} onOpenPortal={handleOpenPortal} onOpenRegister={handleOpenRegister} onSignOut={handleSignOut}/>}
         </Suspense>
       </main>
 
@@ -109,10 +129,22 @@ function PhoneApp({ lang, mobile = false, onLangChange }) {
 
       {/* On mobile the desktop top banner is gone, so the language toggle floats
           here (below modals via z-index, above page chrome). */}
-      {mobile && onLangChange && (
-        <div className="lang-fab">
+      {mobile && onLangChange && !showIntro && (
+        <div className="lang-fab lang-fab--stack">
           <LanguagePill lang={lang} onChange={onLangChange}/>
+          <ThemePicker lang={lang} theme={theme} onChange={onThemeChange}/>
         </div>
+      )}
+
+      {showIntro && (
+        <Suspense fallback={null}>
+          <Onboarding
+            lang={lang}
+            onSkip={finishIntro}
+            onBrowse={finishIntro}
+            onRegister={() => { finishIntro(); setRegisterOpen(true); }}
+          />
+        </Suspense>
       )}
 
       {treatment && (
@@ -122,7 +154,7 @@ function PhoneApp({ lang, mobile = false, onLangChange }) {
       )}
       {booking && (
         <Suspense fallback={null}>
-          <BookingSheet lang={lang} onClose={() => setBooking(false)}/>
+          <BookingSheet lang={lang} patient={patient} onClose={() => setBooking(false)}/>
         </Suspense>
       )}
       {shopOpen && (
@@ -132,9 +164,42 @@ function PhoneApp({ lang, mobile = false, onLangChange }) {
       )}
       {portalOpen && (
         <Suspense fallback={null}>
-          <PatientPortalSheet lang={lang} onClose={() => setPortalOpen(false)}/>
+          <PatientPortalSheet
+            lang={lang}
+            patient={patient}
+            onClose={() => setPortalOpen(false)}
+            onRegister={() => { setPortalOpen(false); setRegisterOpen(true); }}
+          />
         </Suspense>
       )}
+      {registerOpen && (
+        <Suspense fallback={null}>
+          <RegistrationSheet
+            lang={lang}
+            onClose={() => setRegisterOpen(false)}
+            onRegistered={handleRegistered}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+function ThemePicker({ lang, theme, onChange }) {
+  return (
+    <div className="theme-picker" role="group" aria-label={lang === 'en' ? 'Theme colour' : 'Warna tema'}>
+      {THEMES.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={theme === item.id ? 'is-on' : ''}
+          style={{ background: item.swatch }}
+          aria-pressed={theme === item.id}
+          aria-label={item.label[lang]}
+          title={item.label[lang]}
+          onClick={() => onChange(item.id)}
+        />
+      ))}
     </div>
   );
 }
@@ -156,11 +221,16 @@ function LanguagePill({ lang, onChange }) {
 
 export default function App() {
   const [lang, setLang] = React.useState('en');
+  const [theme, setTheme] = React.useState(() => loadTheme());
   const isMobile = useIsMobile();
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+
+  React.useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   // Lock body scroll on mobile so only the in-app screen scrolls (no double scrollbars).
   React.useEffect(() => {
@@ -172,7 +242,7 @@ export default function App() {
   if (isMobile) {
     return (
       <div className="mobile-stage">
-        <PhoneApp lang={lang} mobile onLangChange={setLang}/>
+        <PhoneApp lang={lang} mobile onLangChange={setLang} theme={theme} onThemeChange={setTheme}/>
       </div>
     );
   }
@@ -181,20 +251,18 @@ export default function App() {
   return (
     <div style={{
       minHeight: '100vh', padding: '40px 20px',
-      background: 'radial-gradient(circle at 20% 0%, #F5EFE6 0%, #EFE9DF 60%, #E8E1D3 100%)',
+      background: 'radial-gradient(circle at 20% 0%, var(--cream-warm) 0%, var(--page-bg) 60%, var(--line) 100%)',
       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, fontFamily: 'var(--sans)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: 402, maxWidth: '100%', padding: '0 6px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Wordmark sub={false}/>
           <Pill tone="gold">App preview</Pill>
-          <a href="/v2/" style={{
-            textDecoration: 'none', background: '#fff', color: 'var(--teal)',
-            border: '1px solid var(--line)', borderRadius: 99, padding: '5px 11px',
-            fontSize: 11, fontWeight: 600, letterSpacing: 0.3,
-          }}>Lobby v2</a>
         </div>
-        <LanguagePill lang={lang} onChange={setLang}/>
+        <div className="chrome-fabs">
+          <ThemePicker lang={lang} theme={theme} onChange={setTheme}/>
+          <LanguagePill lang={lang} onChange={setLang}/>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: 30, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>

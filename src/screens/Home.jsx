@@ -3,8 +3,9 @@
 import { COPY, TREATMENTS, FIGHTERS, TEAM, ARTICLES, REVIEWS, WHY, PARTNERS, SOCIAL } from '../data.js';
 import { Logo, Pill, StarRow, SectionHead, Photo, Ico } from '../shared.jsx';
 import { HeroVisual, TreatmentVisual, ArticleVisual } from '../visuals.jsx';
+import { firstName, initials } from '../patient.js';
 
-export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, mobile = false }) {
+export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, onOpenRegister, onOpenPortal, patient, mobile = false }) {
   const t = COPY[lang];
   return (
     <div>
@@ -65,7 +66,7 @@ export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, m
               padding: '15px 18px', borderRadius: 99, fontSize: 14, fontWeight: 600,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               cursor: 'pointer', boxShadow: '0 10px 24px rgba(0,0,0,0.18)',
-            }}>{Ico.whatsapp('#1B6B5F')} {t.bookConsult}</button>
+            }}>{Ico.whatsapp('var(--teal)')} {t.bookConsult}</button>
             <button onClick={() => onNav('treatments')} style={{
               background: 'rgba(255,255,255,0.18)', color: '#fff',
               border: '1px solid rgba(255,255,255,0.35)', backdropFilter: 'blur(8px)',
@@ -75,11 +76,40 @@ export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, m
         </div>
       </div>
 
+      {patient ? (
+        <div className="home-hello">
+          <div className="home-hello__avatar" aria-hidden="true">{initials(patient.fullName)}</div>
+          <div className="home-hello__copy">
+            <strong>{lang === 'en' ? `Hi, ${firstName(patient.fullName)}` : `Hai, ${firstName(patient.fullName)}`}</strong>
+            <span>{lang === 'en' ? 'Welcome back' : 'Selamat datang kembali'}</span>
+          </div>
+          <div className="home-hello__id">{patient.patientId}</div>
+        </div>
+      ) : (
+        <div className="home-register">
+          <div className="home-register__kicker">{lang === 'en' ? 'New patient' : 'Pasien baru'}</div>
+          <h2>{lang === 'en' ? 'Register for your first visit' : 'Daftar untuk kunjungan pertama'}</h2>
+          <p>
+            {lang === 'en'
+              ? 'Create a patient account in a minute. Your details stay on this device and pre-fill booking.'
+              : 'Buat akun pasien dalam satu menit. Data tersimpan di perangkat ini dan mengisi janji secara otomatis.'}
+          </p>
+          <div className="home-register__row">
+            <button type="button" className="home-register__primary" onClick={onOpenRegister}>
+              {lang === 'en' ? 'Create account' : 'Buat akun'}
+            </button>
+            <button type="button" className="home-register__ghost" onClick={onOpenPortal}>
+              {lang === 'en' ? 'I already visit' : 'Saya sudah pasien'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ───── STATS ───── */}
       <div style={{
-        margin: '0 20px', display: 'grid', gridTemplateColumns: '1fr 1fr',
+        margin: '16px 20px 0', display: 'grid', gridTemplateColumns: '1fr 1fr',
         background: '#fff', border: '1px solid var(--line)', borderRadius: 20,
-        padding: 4, marginTop: -36, position: 'relative', zIndex: 2,
+        padding: 4, position: 'relative', zIndex: 2,
         boxShadow: '0 8px 28px rgba(15,77,68,0.18)',
       }}>
         {t.stats.map((s, i) => (
@@ -255,7 +285,7 @@ export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, m
 
       {/* ───── SHOP CALLOUT ───── */}
       <div style={{ marginTop: 44, padding: '0 20px' }}>
-        <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 22, minHeight: 200, background: 'linear-gradient(110deg, #0F4D44 0%, #1B6B5F 60%, #2A8E80 100%)' }}>
+        <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 22, minHeight: 200, background: 'linear-gradient(110deg, var(--teal-deep) 0%, var(--teal) 60%, var(--teal-light) 100%)' }}>
           <svg viewBox="0 0 400 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, opacity: 0.18 }} aria-hidden="true">
             <path d="M400 0 Q200 40 180 240 Q340 200 400 0z" fill="#B89968"/>
             <path d="M200 220 Q280 140 380 40" stroke="#fff" strokeWidth="0.8" fill="none" opacity="0.5"/>
@@ -283,7 +313,7 @@ export function HomeScreen({ lang, onNav, onBook, onOpenTreatment, onOpenShop, m
               onClick={onOpenShop}
               style={{ background: '#fff', color: 'var(--teal)', border: 'none', padding: '10px 18px', borderRadius: 99, fontSize: 12.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
             >
-              {lang === 'en' ? 'Browse the shop' : 'Lihat toko'} {Ico.arrow('#1B6B5F')}
+              {lang === 'en' ? 'Browse the shop' : 'Lihat toko'} {Ico.arrow('var(--teal)')}
             </button>
           </div>
         </div>
